@@ -3,6 +3,8 @@ name = "agent-evalkit"
 version = "0.2.0"
 description = "Agent evaluation workflow on top of Harbor: task library, suites, results tracking, regression gates."
 readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Biren Mistry" }]
 requires-python = ">=3.12"
 dependencies = [
     "harbor>=0.24,<0.25",
