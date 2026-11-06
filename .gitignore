@@ -1,0 +1,51 @@
+# --- evalkit run output (local, can be large / contain model transcripts) ---
+jobs/
+results/
+*.db
+*.sqlite
+*.sqlite3
+report.md
+smoke-report.md
+
+# --- secrets & credentials: never commit ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets.*
+credentials*.json
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# --- Node (dashboard source in dashboard/; built UI in evalkit/dashboard/static IS committed) ---
+node_modules/
+dashboard/node_modules/
+dashboard/dist/
+*.tsbuildinfo
+npm-debug.log*
+
+# --- logs ---
+*.log
+
+# --- editors / OS / tooling ---
+.vscode/
+.idea/
+.claude/
+.DS_Store
+Thumbs.db
+*.swp

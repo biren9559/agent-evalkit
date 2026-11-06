@@ -1,0 +1,39 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "evalkit/release-notes"
+version = "1.0.0"
+description = "Turn a commit list into customer-facing release notes."
+keywords = []
+[[task.authors]]
+name = "biren"
+
+[metadata]
+difficulty = "medium"
+tags = ["writing", "judge"]
+owner = "biren"
+# Reward is the weighted rubric score (0..1).
+pass_threshold = 0.8
+# For regression tasks: where the failure was seen (incident, ticket, job/trial path).
+origin = ""
+
+[verifier]
+timeout_sec = 300.0
+
+[verifier.env]
+JUDGE_MODE = "${JUDGE_MODE:-llm}"
+JUDGE_PROVIDER = "${JUDGE_PROVIDER:-auto}"
+JUDGE_MODEL = "${JUDGE_MODEL:-}"
+JUDGE_BASE_URL = "${JUDGE_BASE_URL:-}"
+OPENROUTER_API_KEY = "${OPENROUTER_API_KEY:-}"
+ANTHROPIC_API_KEY = "${ANTHROPIC_API_KEY:-}"
+OPENAI_API_KEY = "${OPENAI_API_KEY:-}"
+
+[agent]
+timeout_sec = 600.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 600.0
+os = "linux"

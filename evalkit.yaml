@@ -1,0 +1,9 @@
+# Project settings for evalkit. Paths are relative to this file.
+tasks_dir: tasks
+suites_dir: suites
+jobs_dir: jobs                 # Harbor job folders (git-ignored)
+db_path: results/evalkit.db    # SQLite results store (git-ignored)
+baselines_dir: baselines       # committed, so CI can compare without the database
+judge_source: shared/judge/judge.py
+templates_dir: templates
+categories: [capability, regression, adversarial]

@@ -1,0 +1,24 @@
+# Offline self-test of the whole pipeline. No API key needed.
+# The `oracle` agent just runs each task's reference solution (solution/solve.sh), so every
+# task should pass. Use it to check that Docker, Harbor, ingest, reports and the dashboard work
+# on a new machine, and that a new task is solvable. It says nothing about any real agent.
+#
+#   evalkit run selftest --judge-mode mock
+name: selftest
+description: Oracle agent on every task; proves the setup works end to end without any model.
+
+select:
+  categories: [capability, regression, adversarial]
+
+agents:
+  - label: oracle
+    name: oracle
+
+attempts: 1
+concurrency: 4
+environment: docker
+
+gate:
+  max_pass_rate_drop: 0.0
+  fail_on_newly_failing: true
+  fail_on_regression_tasks: true

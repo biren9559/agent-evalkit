@@ -1,0 +1,31 @@
+# Fast suite that runs on every pull request.
+name: smoke
+description: Tagged smoke tasks across all categories, one agent, 2 attempts each.
+
+# All agents in this suite reach their models through OpenRouter with one key
+# (OPENROUTER_API_KEY). Set `via: direct` on an agent to use a provider's own key instead.
+via: openrouter
+
+select:
+  categories: [capability, regression, adversarial]
+  tags: [smoke]          # any-of; omit to take every task in the categories
+  include: []            # optional path globs, e.g. ["tasks/capability/invoice-*"]
+  exclude: []
+
+agents:
+  # `label` is the name used in reports and baselines. Keep it stable across runs
+  # so comparisons line up; change it when you deliberately change agent or model.
+  - label: claude-code-sonnet
+    name: claude-code
+    model: anthropic/claude-sonnet-5      # OpenRouter slug; `evalkit models sonnet` to look one up
+
+attempts: 2              # trials per task per agent; pass^k needs >= 2
+concurrency: 4
+environment: docker      # or daytona / modal / e2b ... (any `harbor run --env` value)
+timeout_multiplier: 1.0
+
+gate:
+  max_pass_rate_drop: 0.10      # fail if an agent's overall pass rate drops more than this vs baseline
+  min_pass_rate: null           # optional absolute floor, e.g. 0.6
+  fail_on_newly_failing: true   # fail if a task that always passed in the baseline now fails at all
+  fail_on_regression_tasks: true  # every task in tasks/regression must pass every attempt

@@ -1,0 +1,40 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "evalkit/support-refund-reply"
+version = "1.0.0"
+description = "Draft a customer-support reply that follows the refund policy. Graded by an LLM rubric."
+keywords = ["support", "policy", "writing", "llm-judge"]
+[[task.authors]]
+name = "Biren"
+
+[metadata]
+difficulty = "medium"
+tags = ["smoke", "support", "judge"]
+owner = "biren"
+# Reward is the weighted rubric score (0..1). A trial passes at >= 0.8.
+pass_threshold = 0.8
+category = "customer_support"
+
+[verifier]
+timeout_sec = 300.0
+
+# Injected only when the verifier runs, never during the agent's turn.
+# ${VAR:-default} is resolved from the shell that runs `harbor run` / `evalkit run`.
+[verifier.env]
+JUDGE_MODE = "${JUDGE_MODE:-llm}"
+JUDGE_PROVIDER = "${JUDGE_PROVIDER:-auto}"
+JUDGE_MODEL = "${JUDGE_MODEL:-}"
+JUDGE_BASE_URL = "${JUDGE_BASE_URL:-}"
+OPENROUTER_API_KEY = "${OPENROUTER_API_KEY:-}"
+ANTHROPIC_API_KEY = "${ANTHROPIC_API_KEY:-}"
+OPENAI_API_KEY = "${OPENAI_API_KEY:-}"
+
+[agent]
+timeout_sec = 600.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 600.0
+os = "linux"

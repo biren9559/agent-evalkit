@@ -1,0 +1,165 @@
+name: agent-evals
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 20 * * *"        # nightly, 01:47 IST
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: "Suite to run"
+        default: "smoke"
+      environment:
+        description: "Harbor environment (docker, daytona, modal, ...)"
+        default: "docker"
+
+concurrency:
+  group: evals-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.12"
+  HARBOR_TELEMETRY: "0"          # no usage analytics from CI runs
+  # Agent and judge credentials. Add these as repository secrets.
+  # OPENROUTER_API_KEY alone covers suites with `via: openrouter` and the rubric judge.
+  OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+  ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+  OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+  DAYTONA_API_KEY: ${{ secrets.DAYTONA_API_KEY }}
+
+jobs:
+  # Fast checks on every push / PR: evalkit's own tests + static task checks.
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ env.PYTHON_VERSION }}" }
+      - run: pip install -e ".[dev]"
+      - name: evalkit unit tests
+        run: pytest -q tests_evalkit
+      - name: judge copies in sync
+        run: evalkit sync-judge --check
+      - name: static task checks
+        run: evalkit validate
+
+  # The built dashboard is committed (so pip users need no Node); make sure it matches the source.
+  dashboard-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: dashboard/package-lock.json
+      - run: npm ci
+        working-directory: dashboard
+      - run: npm run build
+        working-directory: dashboard
+      - name: committed build is up to date
+        run: |
+          if ! git diff --quiet -- evalkit/dashboard/static || [ -n "$(git status --porcelain -- evalkit/dashboard/static)" ]; then
+            echo "::error::evalkit/dashboard/static is stale. Run 'npm run build' in dashboard/ and commit the result."
+            git status --short -- evalkit/dashboard/static
+            exit 1
+          fi
+
+  # PRs that add or change tasks: prove each changed task is solvable (oracle passes)
+  # and not trivially passable (nop fails).
+  task-quality:
+    if: github.event_name == 'pull_request'
+    needs: checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ env.PYTHON_VERSION }}" }
+      - run: pip install -e .
+      - name: find changed tasks
+        id: changed
+        run: |
+          tasks=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD" -- tasks/ \
+            | awk -F/ 'NF>=4 {print $1"/"$2"/"$3}' | sort -u \
+            | while read d; do [ -f "$d/task.toml" ] && echo "$d"; done | tr '\n' ' ')
+          echo "tasks=$tasks" >> "$GITHUB_OUTPUT"
+          echo "changed tasks: ${tasks:-none}"
+      - name: oracle / nop check
+        if: steps.changed.outputs.tasks != ''
+        run: |
+          # Rubric tasks use the real judge when a key is configured, keyword mock otherwise.
+          mode=$([ -n "$OPENROUTER_API_KEY$ANTHROPIC_API_KEY$OPENAI_API_KEY" ] && echo llm || echo mock)
+          evalkit validate ${{ steps.changed.outputs.tasks }} --oracle --judge-mode "$mode"
+
+  # Smoke suite on PRs: real agent, compared with the committed baseline.
+  smoke:
+    if: github.event_name == 'pull_request'
+    needs: checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ env.PYTHON_VERSION }}" }
+      - run: pip install -e .
+      - name: run smoke suite
+        if: env.OPENROUTER_API_KEY != ''
+        run: evalkit run smoke --gate --out smoke-report.md
+      - name: skip notice
+        if: env.OPENROUTER_API_KEY == ''
+        run: echo "OPENROUTER_API_KEY secret not set; smoke suite skipped." >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-jobs
+          path: |
+            jobs/
+            smoke-report.md
+          if-no-files-found: ignore
+          retention-days: 14
+
+  # Nightly (or manual) full run. The results DB is carried between runs with
+  # actions/cache so `evalkit runs` shows history.
+  scheduled:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ env.PYTHON_VERSION }}" }
+      - run: pip install -e .
+      - name: restore results history
+        uses: actions/cache/restore@v4
+        with:
+          path: results/
+          key: evalkit-results-${{ github.run_id }}
+          restore-keys: evalkit-results-
+      - name: run suite
+        run: |
+          suite="${{ github.event.inputs.suite || 'nightly' }}"
+          env_type="${{ github.event.inputs.environment || 'docker' }}"
+          evalkit run "$suite" --env "$env_type" --gate --out report.md
+      - name: history
+        if: always()
+        run: |
+          { echo '### Pass-rate history'; echo '```'; evalkit runs --limit 15; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
+      # Saved even when the gate fails, so failing runs stay in the history.
+      - name: save results history
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: results/
+          key: evalkit-results-${{ github.run_id }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-jobs-${{ github.run_id }}
+          path: |
+            jobs/
+            report.md
+          if-no-files-found: ignore
+          retention-days: 30

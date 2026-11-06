@@ -1,0 +1,30 @@
+# Scratch suite for trying a new or changed task with a real agent.
+# It selects every task, so pick the ones you want on the command line:
+#
+#   evalkit run dev --task 'tasks/capability/word-count'
+#   evalkit run dev --task 'tasks/capability/word-count' --attempts 5
+#
+# Change the agent or model below to whatever you are testing. Nothing here is a
+# CI gate: results are stored and reported, and the gate is only checked if you
+# pass --gate after setting a baseline for this suite.
+name: dev
+description: Try a task with a real agent; tasks are chosen with --task.
+
+via: openrouter
+
+select:
+  categories: [capability, regression, adversarial]
+
+agents:
+  - label: claude-code-sonnet
+    name: claude-code
+    model: anthropic/claude-sonnet-5      # `evalkit models sonnet` to look up another
+
+attempts: 2
+concurrency: 4
+environment: docker
+
+gate:
+  max_pass_rate_drop: 0.10
+  fail_on_newly_failing: true
+  fail_on_regression_tasks: true

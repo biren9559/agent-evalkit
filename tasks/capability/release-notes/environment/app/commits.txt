@@ -1,0 +1,8 @@
+a1f3c2e feat: add CSV export to the invoices page
+b7d9e10 fix: invoice totals were off by one cent when a line had 3 decimal places
+c44a8f1 chore: bump eslint to 9.12
+d02b6a7 feat: bulk-archive customers from the list view
+e91c0d3 fix: login no longer loops when the session cookie has expired
+f5a7b88 refactor: split billing module into smaller files
+09ce4d2 BREAKING: remove the /api/v1/customers endpoint; use /api/v2/customers
+1b8e6c9 docs: update README badges

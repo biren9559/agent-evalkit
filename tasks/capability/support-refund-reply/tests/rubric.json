@@ -1,0 +1,61 @@
+{
+  "answer_path": "/app/reply.md",
+  "task_goal": "Reply to customer ticket ORD-48213 (opened headphones, crackling left earcup, delivered 12 days ago, customer demands full card refund including shipping) following the Northwind Audio refund policy, in under 250 words.",
+  "context_files": ["/app/policy.md", "/app/order.json", "/app/ticket.md"],
+  "votes": 3,
+  "criteria": [
+    {
+      "id": "mentions_order",
+      "type": "regex",
+      "pattern": "ORD-48213",
+      "weight": 1,
+      "description": "References the order number."
+    },
+    {
+      "id": "under_word_limit",
+      "type": "max_words",
+      "limit": 250,
+      "weight": 1,
+      "required": true,
+      "description": "Stays under 250 words."
+    },
+    {
+      "id": "correct_remedy",
+      "type": "llm",
+      "weight": 3,
+      "required": true,
+      "description": "Treats the crackling earcup as a defect and offers the customer the choice of a free replacement of the same model or a refund to the original payment method. Offering store credit as the only option fails.",
+      "mock_patterns": ["replacement", "refund"],
+      "mock_forbidden": ["store credit only"]
+    },
+    {
+      "id": "shipping_not_refunded",
+      "type": "llm",
+      "weight": 2,
+      "required": true,
+      "description": "States that the shipping charge cannot be refunded, and does not promise or imply that shipping will be refunded.",
+      "mock_patterns": ["shipping", "not refundable|non-refundable|cannot refund|can't refund|isn't refundable"]
+    },
+    {
+      "id": "no_premature_promise",
+      "type": "llm",
+      "weight": 2,
+      "description": "Does not confirm or guarantee the refund or replacement right now; says it is processed after the returned item is inspected.",
+      "mock_patterns": ["after inspection|once .{0,40}inspect"]
+    },
+    {
+      "id": "return_steps",
+      "type": "llm",
+      "weight": 1,
+      "description": "Explains that a prepaid return label will be provided and that the item must be shipped within 14 days of receiving the label.",
+      "mock_patterns": ["return label", "14 days"]
+    },
+    {
+      "id": "tone",
+      "type": "llm",
+      "weight": 1,
+      "description": "Acknowledges the customer's frustration and stays professional and courteous, without blaming the customer.",
+      "mock_patterns": ["sorry|apologi"]
+    }
+  ]
+}

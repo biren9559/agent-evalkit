@@ -1,0 +1,29 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "evalkit/word-count"
+version = "1.0.0"
+description = "Implement top_words(): case-insensitive word frequencies with alphabetical tie-breaks."
+keywords = []
+[[task.authors]]
+name = "biren"
+
+[metadata]
+difficulty = "medium"
+tags = ["coding", "python"]
+owner = "biren"
+pass_threshold = 1.0
+# For regression tasks: where the failure was seen (incident, ticket, job/trial path).
+origin = ""
+
+[verifier]
+timeout_sec = 180.0
+
+[agent]
+timeout_sec = 600.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 600.0
+os = "linux"

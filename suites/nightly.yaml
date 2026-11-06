@@ -1,0 +1,45 @@
+# Full suite: every task, a model comparison, 4 attempts each for reliable pass rates.
+name: nightly
+description: All tasks; the same agent across several models, plus Claude Code.
+
+via: openrouter          # one OPENROUTER_API_KEY covers every model below
+
+select:
+  categories: [capability, regression, adversarial]
+
+agents:
+  # Model comparison: one agent, many models. `models:` expands into one entry
+  # per model, labelled <label>-<model>, e.g. terminus-claude-sonnet-5.
+  # terminus-2 is Harbor's own model-neutral agent, so differences come from the model.
+  - label: terminus
+    name: terminus-2
+    models:
+      - anthropic/claude-sonnet-5
+      - openai/gpt-5
+      - qwen/qwen3-coder-plus
+      - deepseek/deepseek-chat
+
+  # A vendor's own agent harness, also through OpenRouter.
+  - label: claude-code-sonnet
+    name: claude-code
+    model: anthropic/claude-sonnet-5
+
+  # A client's own agent, plugged in through an import path (see evalkit_agents/).
+  # With via: openrouter it receives OPENROUTER_API_KEY and OPENROUTER_BASE_URL.
+  # - label: client-agent-v3
+  #   import_path: evalkit_agents.command_agent:CommandAgent
+  #   model: openai/gpt-5
+  #   kwargs:
+  #     command: "client-agent run --task-file {instruction_file} --workdir /app"
+  #     setup_command: "pip install client-agent==3.*"
+
+attempts: 4
+concurrency: 8
+environment: docker
+timeout_multiplier: 1.0
+
+gate:
+  max_pass_rate_drop: 0.05
+  min_pass_rate: null
+  fail_on_newly_failing: true
+  fail_on_regression_tasks: true

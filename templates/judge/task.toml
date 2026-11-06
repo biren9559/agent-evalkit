@@ -1,0 +1,39 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "{{TASK_NAME}}"
+version = "1.0.0"
+description = "TODO: one line describing what the agent must do."
+keywords = []
+[[task.authors]]
+name = "{{AUTHOR}}"
+
+[metadata]
+difficulty = "medium"
+tags = []
+owner = "{{AUTHOR}}"
+# Reward is the weighted rubric score (0..1).
+pass_threshold = 0.8
+# For regression tasks: where the failure was seen (incident, ticket, job/trial path).
+origin = "{{ORIGIN}}"
+
+[verifier]
+timeout_sec = 300.0
+
+[verifier.env]
+JUDGE_MODE = "${JUDGE_MODE:-llm}"
+JUDGE_PROVIDER = "${JUDGE_PROVIDER:-auto}"
+JUDGE_MODEL = "${JUDGE_MODEL:-}"
+JUDGE_BASE_URL = "${JUDGE_BASE_URL:-}"
+OPENROUTER_API_KEY = "${OPENROUTER_API_KEY:-}"
+ANTHROPIC_API_KEY = "${ANTHROPIC_API_KEY:-}"
+OPENAI_API_KEY = "${OPENAI_API_KEY:-}"
+
+[agent]
+timeout_sec = 600.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 600.0
+os = "linux"

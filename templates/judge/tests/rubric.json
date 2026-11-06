@@ -1,0 +1,23 @@
+{
+  "answer_path": "/app/answer.md",
+  "task_goal": "TODO: one-paragraph summary of what the agent was asked to produce.",
+  "context_files": [],
+  "votes": 3,
+  "criteria": [
+    {
+      "id": "has_required_fact",
+      "type": "regex",
+      "pattern": "TODO",
+      "weight": 1,
+      "description": "Deterministic check, e.g. mentions an ID or number that must appear."
+    },
+    {
+      "id": "main_requirement",
+      "type": "llm",
+      "weight": 3,
+      "required": true,
+      "description": "TODO: one specific, checkable requirement. Write it so two graders would agree.",
+      "mock_patterns": ["TODO"]
+    }
+  ]
+}

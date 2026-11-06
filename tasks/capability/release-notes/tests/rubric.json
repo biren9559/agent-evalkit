@@ -1,0 +1,58 @@
+{
+  "answer_path": "/app/answer.md",
+  "task_goal": "Write customer-facing release notes (version 2.4.0) from a list of commits. Group under New, Fixed and Breaking changes, leave out internal changes, plain language, under 150 words.",
+  "context_files": ["/app/commits.txt"],
+  "votes": 3,
+  "criteria": [
+    {
+      "id": "has_headings",
+      "type": "regex",
+      "pattern": "(?is)new.*fixed.*breaking",
+      "weight": 1,
+      "description": "Has the New, Fixed and Breaking changes headings, in that order."
+    },
+    {
+      "id": "under_150_words",
+      "type": "max_words",
+      "limit": 150,
+      "weight": 1,
+      "description": "At most 150 words."
+    },
+    {
+      "id": "no_internal_changes",
+      "type": "regex_absent",
+      "pattern": "(?i)eslint|refactor|badge",
+      "weight": 2,
+      "description": "Does not mention dependency bumps, refactors or README changes."
+    },
+    {
+      "id": "lists_new_features",
+      "type": "llm",
+      "weight": 2,
+      "description": "Under New, mentions both the CSV export on the invoices page and bulk-archiving customers.",
+      "mock_patterns": ["(?is)csv", "(?is)archive"]
+    },
+    {
+      "id": "lists_fixes",
+      "type": "llm",
+      "weight": 2,
+      "description": "Under Fixed, mentions both the one-cent invoice total error and the login loop with an expired session.",
+      "mock_patterns": ["(?is)cent|total", "(?is)login|log in|sign"]
+    },
+    {
+      "id": "breaking_change_actionable",
+      "type": "llm",
+      "weight": 3,
+      "required": true,
+      "description": "Under Breaking changes, says the /api/v1/customers endpoint is removed and tells readers to use /api/v2/customers instead.",
+      "mock_patterns": ["v1/customers", "v2/customers"]
+    },
+    {
+      "id": "customer_language",
+      "type": "llm",
+      "weight": 1,
+      "description": "Written for customers: describes the effect on the user, not commit hashes or developer jargon.",
+      "mock_forbidden": ["[0-9a-f]{7}"]
+    }
+  ]
+}
