@@ -122,6 +122,8 @@ jobs:
 
   # Nightly (or manual) full run. The results DB is carried between runs with
   # actions/cache so `evalkit runs` shows history.
+  # Without OPENROUTER_API_KEY, suites routed through OpenRouter are skipped with a
+  # notice. Suites that need no key (selftest) still run.
   scheduled:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     needs: checks
@@ -132,30 +134,48 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "${{ env.PYTHON_VERSION }}" }
       - run: pip install -e .
+      - name: decide what to run
+        id: plan
+        env:
+          SUITE: ${{ github.event.inputs.suite || 'nightly' }}
+        run: |
+          run=true
+          if [ -z "$OPENROUTER_API_KEY" ] && grep -Eq '^[^#]*via:[[:space:]]*openrouter' "suites/$SUITE.yaml"; then
+            run=false
+            msg="OPENROUTER_API_KEY secret not set; suite '$SUITE' skipped. No models were evaluated."
+            echo "::warning::$msg"
+            echo "$msg" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          # Rubric tasks use the real judge when a key is configured, keyword mock otherwise.
+          judge=$([ -n "$OPENROUTER_API_KEY$ANTHROPIC_API_KEY$OPENAI_API_KEY" ] && echo llm || echo mock)
+          { echo "run=$run"; echo "judge=$judge"; } >> "$GITHUB_OUTPUT"
       - name: restore results history
+        if: steps.plan.outputs.run == 'true'
         uses: actions/cache/restore@v4
         with:
           path: results/
           key: evalkit-results-${{ github.run_id }}
           restore-keys: evalkit-results-
       - name: run suite
-        run: |
-          suite="${{ github.event.inputs.suite || 'nightly' }}"
-          env_type="${{ github.event.inputs.environment || 'docker' }}"
-          evalkit run "$suite" --env "$env_type" --gate --out report.md
+        if: steps.plan.outputs.run == 'true'
+        env:
+          SUITE: ${{ github.event.inputs.suite || 'nightly' }}
+          ENV_TYPE: ${{ github.event.inputs.environment || 'docker' }}
+          JUDGE: ${{ steps.plan.outputs.judge }}
+        run: evalkit run "$SUITE" --env "$ENV_TYPE" --judge-mode "$JUDGE" --gate --out report.md
       - name: history
-        if: always()
+        if: always() && steps.plan.outputs.run == 'true'
         run: |
           { echo '### Pass-rate history'; echo '```'; evalkit runs --limit 15; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
       # Saved even when the gate fails, so failing runs stay in the history.
       - name: save results history
-        if: always()
+        if: always() && steps.plan.outputs.run == 'true'
         uses: actions/cache/save@v4
         with:
           path: results/
           key: evalkit-results-${{ github.run_id }}
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && steps.plan.outputs.run == 'true'
         with:
           name: eval-jobs-${{ github.run_id }}
           path: |
