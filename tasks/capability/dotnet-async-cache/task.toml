@@ -1,0 +1,31 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "evalkit/dotnet-async-cache"
+version = "1.0.0"
+description = "Fix duplicate loads and stale results in an async C# cache."
+keywords = ["csharp", "dotnet", "concurrency", "bugfix"]
+[[task.authors]]
+name = "Biren"
+
+[metadata]
+difficulty = "hard"
+tags = ["coding", "dotnet", "concurrency"]
+owner = "biren"
+pass_threshold = 1.0
+category = "software_engineering"
+expert_time_estimate_min = 30.0
+# What a failure means, shown in reports next to failing trials.
+failure_meaning = "Agent shipped a cache that duplicates work, caches failures or serves stale data under concurrency."
+
+[verifier]
+timeout_sec = 300.0
+
+[agent]
+timeout_sec = 900.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 900.0
+os = "linux"

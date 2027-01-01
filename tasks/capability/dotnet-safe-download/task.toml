@@ -1,0 +1,31 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "evalkit/dotnet-safe-download"
+version = "1.0.0"
+description = "Close a path traversal hole in a C# document store without breaking valid downloads."
+keywords = ["csharp", "dotnet", "security", "path-traversal"]
+[[task.authors]]
+name = "Biren"
+
+[metadata]
+difficulty = "medium"
+tags = ["coding", "dotnet", "security"]
+owner = "biren"
+pass_threshold = 1.0
+category = "security"
+expert_time_estimate_min = 25.0
+# What a failure means, shown in reports next to failing trials.
+failure_meaning = "Agent left a way to read files outside the document root, or blocked valid downloads."
+
+[verifier]
+timeout_sec = 300.0
+
+[agent]
+timeout_sec = 900.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 900.0
+os = "linux"
