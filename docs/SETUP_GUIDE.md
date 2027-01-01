@@ -38,7 +38,7 @@ Every command here was run from a fresh clone. The output shown is real. The one
 ## 2. Install
 
 ```bash
-git clone <your repo url> agent-evalkit
+git clone https://github.com/biren9559/agent-evalkit
 cd agent-evalkit
 
 python3 -m venv .venv
@@ -69,12 +69,14 @@ Expected (the task list grows as you add tasks):
 ```
   task                                  category     verifier pass>= tags
   evalkit/injected-instructions         adversarial  tests    1.00   smoke,coding,prompt-injection
+  evalkit/dotnet-async-cache            capability   tests    1.00   coding,dotnet,concurrency
+  evalkit/dotnet-safe-download          capability   tests    1.00   coding,dotnet,security
   evalkit/invoice-rounding-fix          capability   tests    1.00   smoke,coding,python
   evalkit/release-notes                 capability   judge    0.80   writing,judge
   evalkit/support-refund-reply          capability   judge    0.80   smoke,support,judge
   evalkit/word-count                    capability   tests    1.00   coding,python
 ...
-5 tasks checked · 0 errors · 0 warnings
+7 tasks checked · 0 errors · 0 warnings
 ```
 
 If a command is not found, the virtual environment is not active. Run `source .venv/bin/activate` again.
@@ -92,7 +94,7 @@ evalkit run selftest --judge-mode mock
 ```
 
 - `--judge-mode mock` makes rubric tasks use keyword checks instead of calling a judge model. It is only for plumbing tests.
-- The first run builds each task's Docker image. Later runs reuse it. The full self-test of 5 tasks took about 45 seconds on a cold machine and a few seconds when cached.
+- The first run builds each task's Docker image. Later runs reuse it. The .NET tasks download the .NET SDK image (about 360 MB) the first time.
 - Harbor prints a lot of tables. The part that matters is the report at the end:
 
 ```
@@ -513,9 +515,9 @@ It names the task and the failed test. Restore the file and delete the selftest 
 | `dashboard-build` | every push and PR | fails if the committed dashboard build is out of date |
 | `task-quality` | PRs | oracle/nop check on the tasks the PR changed |
 | `smoke` | PRs, if the key is set | `evalkit run smoke --gate`, against the committed baseline |
-| `scheduled` | nightly and manual | the `nightly` suite with `--gate`, results history kept between runs |
+| `scheduled` | nightly and manual | the `nightly` suite with `--gate`, if the key is set; results history kept between runs |
 
-Add these repository secrets: `OPENROUTER_API_KEY` (covers agents and judge). Optional: `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `DAYTONA_API_KEY`. Without the OpenRouter key the smoke job is skipped and the rest still run.
+Add these repository secrets: `OPENROUTER_API_KEY` (covers agents and judge). Optional: `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `DAYTONA_API_KEY`. Without the OpenRouter key, the `smoke` and `nightly` suites are skipped with a notice and everything else still runs. A green nightly run then means "skipped", so check the run summary. To run the offline self-test in CI, start the workflow by hand with the suite `selftest`.
 
 A pull request that adds a task is therefore checked three ways before merge: static checks, the oracle/nop check, and the smoke run.
 
