@@ -6,7 +6,7 @@ Built on [Harbor](https://github.com/harbor-framework/harbor), which runs the ag
 
 ![Dashboard overview](docs/images/dashboard-overview.png)
 
-> **The screenshots show synthetic demo data.** The pass rates, costs and model names are made up and are **not benchmark results**. This project has not published any model results yet.
+> **The screenshots show synthetic demo data.** The pass rates, costs and model names are made up and are **not benchmark results**. The real results so far are in [Results](docs/RESULTS.md).
 
 ## Quick start
 
@@ -143,6 +143,7 @@ The `smoke` suite (pull requests) and the `nightly` suite call real models. They
 ## Status and limits
 
 - **Tested:** the full pipeline in Docker with the `oracle` and `nop` agents, including the gate on a deliberate regression. The judge and the OpenRouter routing were tested against a local stand-in server.
+- **First real model runs:** 15 scored attempts with three Claude models through Claude Code, using `via: direct`. See [Results](docs/RESULTS.md), including one failure and the limits of a sample this small.
 - **Not tested yet:** full runs of real models through OpenRouter.
 - **The task library is small.** It shows the mechanics. To evaluate an agent for your own work, add tasks from your own domain.
 - **Agents are noisy.** Use several attempts per task before you trust a small difference.
@@ -152,6 +153,7 @@ The `smoke` suite (pull requests) and the `nightly` suite call real models. They
 
 - [Setup guide](docs/SETUP_GUIDE.md): install, run, create a task, validate it
 - [Writing tasks](docs/WRITING_TASKS.md): tasks and rubrics that measure the right thing
+- [Results](docs/RESULTS.md): real model runs, with failures and limits
 - [.NET task set](docs/DOTNET_TASKS.md): the two built tasks and eight designs
 - [Runbook](docs/RUNBOOK.md): the weekly loop and handling a failing gate
 - [Dashboard API](docs/DASHBOARD_API.md) and [dashboard development](dashboard/README.md)

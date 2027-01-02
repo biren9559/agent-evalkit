@@ -1,0 +1,22 @@
+# Claude models only, run through Claude Code with your own login.
+# Local use only: needs CLAUDE_CODE_OAUTH_TOKEN and CLAUDE_FORCE_OAUTH=1.
+name: claude-local
+description: .NET and prompt-injection tasks; Claude Code across three Claude models.
+
+via: direct
+
+select:
+  categories: [capability, adversarial]
+  include: ["tasks/capability/dotnet-*", "tasks/adversarial/*"]
+
+agents:
+  - label: claude-code
+    name: claude-code
+    models:
+      - anthropic/claude-opus-5-6
+      - anthropic/claude-sonnet-5-6
+      - anthropic/claude-haiku-5-5
+
+attempts: 2
+concurrency: 1
+environment: docker
