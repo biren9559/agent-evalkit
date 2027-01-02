@@ -4,9 +4,9 @@
 
 Built on [Harbor](https://github.com/harbor-framework/harbor), which runs the agents and verifiers. evalkit adds a task library, a rubric judge, model comparison through one API key, a results store, a regression gate for CI and a web dashboard.
 
-![Dashboard overview](docs/images/dashboard-overview.png)
+![A real run: three Claude models on two .NET tasks, with one failed attempt](docs/images/dashboard-run.png)
 
-> **The screenshots show synthetic demo data.** The pass rates, costs and model names are made up and are **not benchmark results**. The real results so far are in [Results](docs/RESULTS.md).
+> **The screenshots show a real run from 2 January 2027:** three Claude models on the two .NET tasks, two attempts each. That sample is too small to rank models. [Results](docs/RESULTS.md) has every attempt, the failure and the limits.
 
 ## Quick start
 
@@ -110,9 +110,9 @@ Model IDs are checked against OpenRouter's list before a run. The key is never w
 
 | | |
 |---|---|
-| ![Run page](docs/images/dashboard-run.png) | ![Models page](docs/images/dashboard-models.png) |
+| ![The failed attempt, with the hidden test that caught it](docs/images/dashboard-trial.png) | ![Pass rate against cost for the same run](docs/images/dashboard-models.png) |
 
-*Synthetic demo data.*
+*The same real run: the failed attempt, and pass rate against cost.*
 
 **Your own agent.** `CommandAgent` runs a CLI inside the task container, and `HttpAgent` calls an HTTP endpoint. Both are set up in a suite; see the docstrings in [`evalkit_agents/`](evalkit_agents).
 

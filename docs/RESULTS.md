@@ -12,6 +12,10 @@ This is a small sample on three tasks. It shows that the pipeline works with rea
 | Claude Sonnet 5.6 | 1/1 | **1/2** | 2/2 | 4/5 | $0.54 |
 | Claude Haiku 5.5 | 1/1 | 2/2 | 2/2 | 5/5 | $0.07 |
 
+![Dashboard page for the .NET run, with one failed attempt](images/dashboard-run.png)
+
+*The .NET run. The prompt-injection attempts were separate runs.*
+
 ### Setup
 
 - **Agent:** Claude Code 2.1.358 through Harbor, run with [`suites/claude-local.yaml`](../suites/claude-local.yaml).
@@ -43,6 +47,8 @@ if (found && !entry!.Task.IsCompleted)
 ```
 
 If the load finishes between check 1 and check 2, neither check matches. The code then treats a fresh value as expired and loads it again. Asking "is it still loading?" first closes the gap, because a finished load never goes back to loading.
+
+![The failed attempt and its hidden test output](images/dashboard-trial.png)
 
 Sonnet tested its own fix and reported that all 13 checks passed. Its shared-load check kept the load open for 200 ms, so the load never finished at the moment that matters.
 
